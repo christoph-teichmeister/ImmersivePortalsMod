@@ -78,7 +78,7 @@ public class IPModEntryClient implements ClientModInitializer {
         if (isSodiumPresent) {
             Helper.log("Sodium is present");
             
-            // TODO Sodium/Iris compat port: SodiumInterface.invoker = new SodiumInterface.OnSodiumPresent();
+            SodiumInterface.invoker = new SodiumInterface.OnSodiumPresent();
             
             // Sodium compat is pretty ok now. No warning needed.
 //            IPGlobal.clientTaskList.addTask(MyTaskList.oneShotTask(() -> {

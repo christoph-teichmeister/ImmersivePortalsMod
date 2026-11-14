@@ -7,7 +7,12 @@
     "cardinal_comp.MixinCardinalCompComponentKey",
     "flywheel.MixinFlywheelCrumblingRenderer",
     "flywheel.MixinFlywheelProgramCompiler",
-    "flywheel.MixinFlywheelQuadConverter"
+    "flywheel.MixinFlywheelQuadConverter",
+    "sodium.IESodiumViewport",
+    "sodium.MixinSodiumFlawlessFrames",
+    "sodium.MixinSodiumRenderRegion",
+    "sodium.MixinSodiumRenderSectionManager",
+    "sodium.MixinSodiumWorldRenderer"
   ],
   "injectors": {
     "defaultRequire": 1

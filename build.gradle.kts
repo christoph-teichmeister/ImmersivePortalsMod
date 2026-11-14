@@ -24,10 +24,14 @@ dependencies {
     compileOnly("maven.modrinth:modmenu:${property("deps.modmenu")}")
     localRuntime("maven.modrinth:modmenu:${property("deps.modmenu")}")
 
-    // -PwithSodiumIris: Sodium and Iris on the dev runtime, to check the mod boots next to them
-    // (their compat code is still off, see below)
-    if (project.hasProperty("withSodiumIris")) {
+    compileOnly("maven.modrinth:sodium:${property("deps.sodium")}")
+
+    // -PwithSodium: Sodium on the dev runtime, -PwithSodiumIris: Sodium and Iris
+    // (the Iris compat code is still off, see below)
+    if (project.hasProperty("withSodium") || project.hasProperty("withSodiumIris")) {
         localRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
+    }
+    if (project.hasProperty("withSodiumIris")) {
         localRuntime("maven.modrinth:iris:${property("deps.iris")}")
     }
 
@@ -36,16 +40,13 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// re-enabled with the Sodium/Iris compat port
-// (IrisInterface/SodiumInterface stay compiled as no-op bridges)
+// re-enabled with the Iris compat port (IrisInterface stays compiled as a no-op bridge)
 sourceSets.main {
     java {
         exclude {
             val p = it.relativePath.pathString
             (p.startsWith("qouteall/imm_ptl/core/compat/iris_compatibility/") && !p.endsWith("/IrisInterface.java")) ||
-                (p.startsWith("qouteall/imm_ptl/core/compat/sodium_compatibility/") && !p.endsWith("/SodiumInterface.java")) ||
-                p.startsWith("qouteall/imm_ptl/core/compat/mixin/iris/") ||
-                p.startsWith("qouteall/imm_ptl/core/compat/mixin/sodium/")
+                p.startsWith("qouteall/imm_ptl/core/compat/mixin/iris/")
         }
     }
 }

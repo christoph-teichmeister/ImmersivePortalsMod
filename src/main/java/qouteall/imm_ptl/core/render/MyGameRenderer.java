@@ -261,13 +261,12 @@ public class MyGameRenderer {
             }
             return false;
         });
-        //? if >=26.2 {
+        // (on 26.1.x only Sodium's terrain uniform storage needs it)
         for (LevelRenderer levelRenderer : renderedLevelRenderers) {
             if (levelRenderer != client.levelRenderer) {
                 levelRenderer.endFrame();
             }
         }
-        //?}
         renderedLevelRenderers.clear();
     }
 
@@ -395,8 +394,7 @@ public class MyGameRenderer {
             client.hitResult = null;
         }
 
-        Object newSodiumContext = SodiumInterface.invoker.createNewContext(renderDistance);
-        SodiumInterface.invoker.switchContextWithCurrentWorldRenderer(newSodiumContext);
+        Object sodiumView = SodiumInterface.invoker.enterPortalView(worldRenderer, oldWorldRenderer);
 
         IrisInterface.invoker.setPipeline(worldRenderer, null);
 
@@ -417,7 +415,7 @@ public class MyGameRenderer {
         }
         finally {
             modelViewStack.popMatrix();
-            SodiumInterface.invoker.switchContextWithCurrentWorldRenderer(newSodiumContext);
+            SodiumInterface.invoker.exitPortalView(sodiumView);
 
             //recover
 
@@ -538,6 +536,7 @@ public class MyGameRenderer {
         RenderSystem.setProjectionMatrix(
             context.projectionMatrixBuffer.getBuffer(projectionMatrix), ProjectionType.PERSPECTIVE
         );
+        SodiumInterface.invoker.setPortalViewProjection(projectionMatrix);
 
         view.fogRenderer.updateBuffer(cameraState.fogData);
         GpuBufferSlice terrainFog = view.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);

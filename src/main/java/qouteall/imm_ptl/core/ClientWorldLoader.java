@@ -249,7 +249,7 @@ public class ClientWorldLoader {
         //? if >=26.2 {
         LevelExtractor levelExtractor = LEVEL_EXTRACTOR_MAP.get(dimension);
         if (levelExtractor != null) {
-            levelExtractor.setLevel(null);
+            setExtractorLevel(levelExtractor, worldRenderer, null);
         }
         //?} else {
         /*worldRenderer.setLevel(null);*/
@@ -259,6 +259,24 @@ public class ClientWorldLoader {
             ((IEWorldRenderer) worldRenderer).portal_fullyDispose();
         }
     }
+    
+    //? if >=26.2 {
+    /**
+     * Sodium hands the level to the Sodium renderer of Minecraft.levelRenderer, not of the extractor's level renderer.
+     */
+    private static void setExtractorLevel(
+        LevelExtractor levelExtractor, LevelRenderer levelRenderer, @Nullable ClientLevel level
+    ) {
+        LevelRenderer originalLevelRenderer = CLIENT.levelRenderer;
+        ((IEMinecraftClient) CLIENT).ip_setWorldRenderer(levelRenderer);
+        try {
+            levelExtractor.setLevel(level);
+        }
+        finally {
+            ((IEMinecraftClient) CLIENT).ip_setWorldRenderer(originalLevelRenderer);
+        }
+    }
+    //?}
     
     private static void disposeDimensionDynamically(ResourceKey<Level> dimension) {
         Validate.notNull(CLIENT.player, "player is null");
@@ -521,7 +539,7 @@ public class ClientWorldLoader {
             ((IEClientWorld) newWorld).ip_setTickRateManager(CLIENT.level.tickRateManager());
             
             //? if >=26.2 {
-            levelExtractor.setLevel(newWorld);
+            setExtractorLevel(levelExtractor, worldRenderer, newWorld);
             levelExtractor.onResourceManagerReload(CLIENT.getResourceManager());
             LEVEL_EXTRACTOR_MAP.put(dimension, levelExtractor);
             //?} else {

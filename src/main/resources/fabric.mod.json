@@ -68,7 +68,6 @@
     "vmp": "*"
   },
   "conflicts": {
-    "sodium": "*",
     "iris": "*"
   },
   "custom": {
