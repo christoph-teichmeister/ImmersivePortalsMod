@@ -116,17 +116,9 @@ public abstract class MixinLevelExtractor {
         return original.call(tracker, sectionNode);
     }
 
-    @WrapOperation(
-        method = "setSectionDirty(IIIZ)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/SectionUpdateTracker;setDirty(IIIZ)V"
-        )
-    )
-    private void wrapSetDirty(
-        SectionUpdateTracker tracker, int x, int y, int z, boolean playerChanged, Operation<Void> original
-    ) {
-        original.call(tracker, x, y, z, playerChanged);
+    // HEAD inject instead of wrapping the tracker call: Sodium overwrites this method
+    @Inject(method = "setSectionDirty(IIIZ)V", at = @At("HEAD"))
+    private void onSetSectionDirty(int x, int y, int z, boolean playerChanged, CallbackInfo ci) {
         if (levelRenderer.viewArea() instanceof ImmPtlViewArea viewArea) {
             viewArea.setDirty(x, y, z, playerChanged);
         }

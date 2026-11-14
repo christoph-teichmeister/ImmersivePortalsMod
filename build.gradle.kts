@@ -24,6 +24,13 @@ dependencies {
     compileOnly("maven.modrinth:modmenu:${property("deps.modmenu")}")
     localRuntime("maven.modrinth:modmenu:${property("deps.modmenu")}")
 
+    // -PwithSodiumIris: Sodium and Iris on the dev runtime, to check the mod boots next to them
+    // (their compat code is still off, see below)
+    if (project.hasProperty("withSodiumIris")) {
+        localRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
+        localRuntime("maven.modrinth:iris:${property("deps.iris")}")
+    }
+
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
