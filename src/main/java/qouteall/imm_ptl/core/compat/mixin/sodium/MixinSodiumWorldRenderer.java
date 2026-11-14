@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import qouteall.imm_ptl.core.compat.iris_compatibility.IrisInterface;
 import qouteall.imm_ptl.core.compat.sodium_compatibility.IESodiumRenderSectionManager;
 import qouteall.imm_ptl.core.compat.sodium_compatibility.IESodiumWorldRenderer;
 import qouteall.imm_ptl.core.compat.sodium_compatibility.SodiumPortalViews;
@@ -88,7 +89,9 @@ public abstract class MixinSodiumWorldRenderer implements IESodiumWorldRenderer 
         lastFogParameters = fogParameters;
         uniformBufferManager.prepareFrame();
         ((IESodiumRenderSectionManager) renderSectionManager).ip_setupPortalView(
-            SodiumPortalViews.withPortalCulling(viewport), fogParameters, view.shared(),
+            // the shadow casters of an Iris shadow pass need not be visible through the portal
+            IrisInterface.invoker.isRenderingShadowMap() ? viewport : SodiumPortalViews.withPortalCulling(viewport),
+            fogParameters, view.shared(),
             updateChunksImmediately, uniformBufferManager
         );
     }

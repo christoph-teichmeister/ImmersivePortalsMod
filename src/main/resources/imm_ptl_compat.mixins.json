@@ -9,6 +9,7 @@
     "flywheel.MixinFlywheelProgramCompiler",
     "flywheel.MixinFlywheelQuadConverter",
     "iris.MixinIrisRenderTargets",
+    "iris.MixinIrisRenderingPipeline",
     "sodium.IESodiumViewport",
     "sodium.MixinSodiumFlawlessFrames",
     "sodium.MixinSodiumRenderRegion",

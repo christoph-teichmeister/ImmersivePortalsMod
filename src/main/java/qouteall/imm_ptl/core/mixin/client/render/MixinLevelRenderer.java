@@ -217,7 +217,10 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
     /*@Inject(method = "renderLevel", at = @At("RETURN"))
     *///?}
     private void onAfterTranslucentRendering(CallbackInfo ci) {
-        IPCGlobal.renderer.onAfterTranslucentRendering(ip_getCurrentModelView());
+        // the model view stack is popped at the end of the level rendering, pass the camera rotation it had
+        IPCGlobal.renderer.onAfterTranslucentRendering(new Matrix4f(
+            ((IELevelRenderer_Accessor) this).ip_getLevelRenderState().cameraRenderState.viewRotationMatrix
+        ));
     }
 
     // ---- frame buffer clearing

@@ -155,6 +155,7 @@
   "imm_ptl.dim_stack.gravity_transform_disabled": "引力: 相对于世界",
   "imm_ptl.missing_gravity_changer": "由于未安装Gravity Changer模组，你的引力方向没有改变。",
   "imm_ptl.sodium_warning": "[沉浸传送门] 你正在使用Sodium。兼容不完美，可能会发生渲染错误。",
+  "imm_ptl.iris_warning": "[沉浸传送门] 你正在使用Iris。兼容性不完美，可能会发生渲染错误。若出现模糊，应关闭TAA和Motion Blur。",
   "imm_ptl.disable_warning": "关闭警告",
   "imm_ptl.warning_disabled": "警告已关闭",
   "imm_ptl.set_as_dim_stack_default": "设置为默认",

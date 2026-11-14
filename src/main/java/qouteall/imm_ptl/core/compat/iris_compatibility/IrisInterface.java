@@ -42,8 +42,8 @@ public class IrisInterface {
      * Iris 1.11 prepares its pipeline at the head of LevelRenderer.render and sets it to null at the end,
      * so a portal view of the level renderer that is still rendering (same dimension, mirrors) would leave
      * the outer render without a pipeline. MyGameRenderer puts the outer pipeline back after each portal view.
-     * Portal views are only rendered without a shaderpack (PortalRenderer.switchToCorrectRenderer),
-     * then every pipeline is Iris's no-op vanilla pipeline.
+     * Without a shaderpack every pipeline is Iris's no-op vanilla pipeline, so a portal view inside the level render
+     * is harmless. With a shaderpack the portal views are rendered after the level render, see {@link IrisPortalRenderer}.
      */
     public static class OnIrisPresent extends Invoker {
 
@@ -81,6 +81,9 @@ public class IrisInterface {
                 worldRendererPipelineField.set(worldRenderer, pipeline);
                 return null;
             });
+            // Iris's current pipeline is the one of the dimension rendered last (a portal view's),
+            // make it the one of the current level again (creates it when missing, like the level render does)
+            Iris.getPipelineManager().preparePipeline(Iris.getCurrentDimension());
         }
 
         @Nullable

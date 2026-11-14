@@ -158,6 +158,7 @@
   "imm_ptl.dim_stack.gravity_transform_disabled": "重力：相對於世界",
   "imm_ptl.missing_gravity_changer": "缺少 Gravity Changer 模組。你的重力方向沒有改變",
   "imm_ptl.sodium_warning": "[Immersive Portals] 你正在將 Sodium 與沉浸式傳送門一起使用。相容性並不完美。可能會出現渲染問題。",
+  "imm_ptl.iris_warning": "[Immersive Portals] 你正在將 Iris 與沉浸式傳送門一起使用。傳送門渲染大多適用於大多數著色器，但可能會出現一些渲染偽影。如果在查看傳送門時出現模糊，請關閉「TAA」和「動態模糊」。",
   "imm_ptl.disable_warning": "停用警告",
   "imm_ptl.warning_disabled": "警告已停用",
   "imm_ptl.set_as_dim_stack_default": "設為預設",

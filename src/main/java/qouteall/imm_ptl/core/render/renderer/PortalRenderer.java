@@ -17,6 +17,7 @@ import qouteall.imm_ptl.core.IPCGlobal;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.compat.IPModInfoChecking;
 import qouteall.imm_ptl.core.compat.iris_compatibility.IrisInterface;
+import qouteall.imm_ptl.core.compat.iris_compatibility.IrisPortalRenderer;
 import qouteall.imm_ptl.core.portal.Mirror;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.global_portals.GlobalPortalStorage;
@@ -313,14 +314,6 @@ public abstract class PortalRenderer {
         
         IPModInfoChecking.checkShaderpack();
         
-        // Iris 1.11 runs its shaderpack pipeline once per level render (render targets, shadow pass, composite).
-        // Portal views render the level again inside that, so with a shaderpack they are not rendered
-        // (the portals still work). See IrisInterface.
-        if (IrisInterface.invoker.isShaders()) {
-            switchRenderer(IPCGlobal.rendererDummy);
-            return;
-        }
-        
         // TODO port: the portal renderers use raw OpenGL stencil/clip state,
         //  which does not exist on the Vulkan backend (26.2+). Portals are not rendered there.
         if (!GpuHelper.isOpenGlBackend()) {
@@ -329,6 +322,13 @@ public abstract class PortalRenderer {
                 Helper.err("Immersive Portals portal rendering requires the OpenGL backend");
             }
             switchRenderer(IPCGlobal.rendererDummy);
+            return;
+        }
+        
+        // Iris runs its whole shaderpack pipeline in every level render, so the portal views are rendered
+        // after the level render instead of inside it
+        if (IrisInterface.invoker.isShaders() && IPGlobal.renderMode != IPGlobal.RenderMode.none) {
+            switchRenderer(IrisPortalRenderer.instance);
             return;
         }
         
