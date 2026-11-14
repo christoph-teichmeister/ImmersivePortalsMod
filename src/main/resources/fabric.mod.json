@@ -67,6 +67,10 @@
     "gravity_api": "*",
     "vmp": "*"
   },
+  "conflicts": {
+    "sodium": "*",
+    "iris": "*"
+  },
   "custom": {
     "modmenu": {
       "links": {
