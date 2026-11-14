@@ -37,7 +37,7 @@ Java 25 (`export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64`), one Gradle proj
 ```
 
 - `-PmixinAudit` adds `-Dmixin.debug.verify=true -Dimm_ptl.mixin_audit=true`; the mod then calls `MixinEnvironment.audit()` once the server or client has started, which force-loads every mixin target (Fabric Loader 0.20 has no switch for that).
-- `-PwithSodium` puts Sodium on the dev runtime, `-PwithSodiumIris` Sodium and Iris (the Iris compat is still off).
+- `-PwithSodium` puts Sodium on the dev runtime, `-PwithSodiumIris` Sodium and Iris. With Iris, portals are only rendered while no shaderpack is on (Iris 1.11 runs its pipeline once per level render, a portal view renders the level inside that); with a shaderpack they are invisible but still work.
 - On a first launch the iPortal intro screen comes before quick play, unless `"initialScreenShown": true` is set in `run/config/immersive_portals.json`.
 - Portals are only rendered on the OpenGL backend. On Wayland with NVIDIA, 26.3 fails to create the OpenGL context and falls back to Vulkan; start the client with `env -u WAYLAND_DISPLAY SDL_VIDEODRIVER=x11 ./gradlew ...` there.
 

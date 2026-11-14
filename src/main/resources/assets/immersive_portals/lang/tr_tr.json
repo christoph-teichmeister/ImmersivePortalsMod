@@ -155,7 +155,6 @@
   "imm_ptl.dim_stack.gravity_transform_disabled": "Yerçekimi: Dünyaya Göre",
   "imm_ptl.missing_gravity_changer": "Gravity Changer modu mevcut değil. Yerçekimi yönünüz değişmedi",
   "imm_ptl.sodium_warning": "[Immersive Portals] Sodium'u Immersive Portals ile kullanıyorsunuz. Uyumluluk mükemmel değildir. Oluşturma sorunları meydana gelebilir.",
-  "imm_ptl.iris_warning": "[Immersive Portals] Immersive Portals ile Iris kullanıyorsunuz. Portal oluşturma çoğu gölgelendirici ile çoğunlukla çalışır, ancak bazı oluşturma artefaktları olabilir. Bir portala bakarken bulanıklık varsa, \"TAA\" ve \"Hareket Bulanıklığı\"nı kapatın.",
   "imm_ptl.disable_warning": "Uyarıyı devre dışı bırak",
   "imm_ptl.warning_disabled": "Uyarı Devre Dışı",
   "imm_ptl.set_as_dim_stack_default": "Varsayılan Olarak Ayarla",

@@ -32,12 +32,6 @@ public class IPCGlobal {
     public static boolean useSuperAdvancedFrustumCulling = true;
     public static boolean earlyFrustumCullingPortal = true;
     
-    public static boolean useSeparatedStencilFormat = false;
-    
-    public static boolean experimentalIrisPortalRenderer = false;
-    
-    public static boolean debugEnableStencilWithIris = false;
-    
     /**
      * Fired when client exits world or doing conventional dimension travel (with loading screen).
      */

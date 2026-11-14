@@ -313,7 +313,13 @@ public abstract class PortalRenderer {
         
         IPModInfoChecking.checkShaderpack();
         
-        // TODO Sodium/Iris compat port: Iris portal renderer selection removed
+        // Iris 1.11 runs its shaderpack pipeline once per level render (render targets, shadow pass, composite).
+        // Portal views render the level again inside that, so with a shaderpack they are not rendered
+        // (the portals still work). See IrisInterface.
+        if (IrisInterface.invoker.isShaders()) {
+            switchRenderer(IPCGlobal.rendererDummy);
+            return;
+        }
         
         // TODO port: the portal renderers use raw OpenGL stencil/clip state,
         //  which does not exist on the Vulkan backend (26.2+). Portals are not rendered there.
@@ -338,10 +344,6 @@ public abstract class PortalRenderer {
         if (IPCGlobal.renderer != renderer) {
             Helper.log("switched to renderer " + renderer.getClass());
             IPCGlobal.renderer = renderer;
-            
-            if (IrisInterface.invoker.isShaders()) {
-                IrisInterface.invoker.reloadPipelines();
-            }
         }
     }
 }

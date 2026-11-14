@@ -96,7 +96,7 @@ public class IPModEntryClient implements ClientModInitializer {
         
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             Helper.log("Iris is present");
-            // TODO Sodium/Iris compat port: IrisInterface.invoker = new IrisInterface.OnIrisPresent(); ExperimentalIrisPortalRenderer.init();
+            IrisInterface.invoker = new IrisInterface.OnIrisPresent();
             
             IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.oneShotTask(() -> {
                 if (IPConfig.getConfig().shouldDisplayWarning("iris")) {

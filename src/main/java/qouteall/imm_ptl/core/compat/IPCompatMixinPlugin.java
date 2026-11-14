@@ -24,12 +24,6 @@ public class IPCompatMixinPlugin implements IMixinConfigPlugin {
         
         
         FabricLoader fabricLoader = FabricLoader.getInstance();
-        if (mixinClassName.contains("IrisSodium")) {
-            boolean sodiumLoaded = fabricLoader.isModLoaded("sodium");
-            boolean irisLoaded = fabricLoader.isModLoaded("iris");
-            return sodiumLoaded && irisLoaded;
-        }
-        
         if (mixinClassName.contains("Iris")) {
             boolean irisLoaded = fabricLoader.isModLoaded("iris");
             return irisLoaded;

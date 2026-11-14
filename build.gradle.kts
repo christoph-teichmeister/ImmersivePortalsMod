@@ -25,9 +25,9 @@ dependencies {
     localRuntime("maven.modrinth:modmenu:${property("deps.modmenu")}")
 
     compileOnly("maven.modrinth:sodium:${property("deps.sodium")}")
+    compileOnly("maven.modrinth:iris:${property("deps.iris")}")
 
     // -PwithSodium: Sodium on the dev runtime, -PwithSodiumIris: Sodium and Iris
-    // (the Iris compat code is still off, see below)
     if (project.hasProperty("withSodium") || project.hasProperty("withSodiumIris")) {
         localRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
     }
@@ -38,17 +38,6 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-// re-enabled with the Iris compat port (IrisInterface stays compiled as a no-op bridge)
-sourceSets.main {
-    java {
-        exclude {
-            val p = it.relativePath.pathString
-            (p.startsWith("qouteall/imm_ptl/core/compat/iris_compatibility/") && !p.endsWith("/IrisInterface.java")) ||
-                p.startsWith("qouteall/imm_ptl/core/compat/mixin/iris/")
-        }
-    }
 }
 
 loom {
