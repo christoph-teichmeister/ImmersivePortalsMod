@@ -1,14 +1,12 @@
 package qouteall.dimlib;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -25,8 +23,6 @@ import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
@@ -105,9 +101,8 @@ public class DynamicDimensionsImpl {
         ((IMinecraftServer) server).dimlib_addDimensionToWorldMap(dimensionResourceKey, newWorld);
         
         /**
-         * register it into registry, so it will be saved in
-         * {@link WorldGenSettings#encode(DynamicOps, WorldOptions, RegistryAccess)} ,
-         * so it will be saved into level.dat
+         * register it into registry, so the next save writes it into world_gen_settings.dat
+         * (see {@link qouteall.dimlib.mixin.common.MixinMinecraftServer})
          * */
         Registry<LevelStem> levelStemRegistry = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
         ((IMappedRegistry) levelStemRegistry).dimlib_setIsFrozen(false);
@@ -205,7 +200,7 @@ public class DynamicDimensionsImpl {
                 LOGGER.error("Error when closing world", e);
             }
             
-            // force remove it from registry, so it will not be saved into level.dat
+            // force remove it from registry, so the next save drops it from world_gen_settings.dat
             Registry<LevelStem> levelStemRegistry = server.registryAccess()
                 .lookupOrThrow(Registries.LEVEL_STEM);
             ((IMappedRegistry) levelStemRegistry).dimlib_forceRemove(dimension.identifier());

@@ -1,13 +1,19 @@
 package qouteall.dimlib.mixin.common;
 
 import com.google.common.collect.Maps;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.apache.commons.lang3.Validate;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,6 +23,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import qouteall.dimlib.api.DimensionAPI;
 import qouteall.dimlib.ducks.IMinecraftServer;
 
@@ -25,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 
 @Mixin(MinecraftServer.class)
 public abstract class MixinMinecraftServer
@@ -91,6 +99,28 @@ public abstract class MixinMinecraftServer
         CallbackInfo ci
     ) {
         ip_finishedCreatingWorlds = true;
+    }
+    
+    /**
+     * 26.1 moved WorldGenSettings out of level.dat into a SavedData that is a snapshot taken at load.
+     * 1.21.1 encoded the live LEVEL_STEM registry on every level.dat save, which is how dimensions
+     * added or removed through {@link DimensionAPI} persisted. Refresh the snapshot before saving.
+     */
+    @Inject(method = "saveAllChunks", at = @At("HEAD"))
+    private void dimlib_onSaveAllChunks(
+        boolean silent, boolean flush, boolean force, CallbackInfoReturnable<Boolean> cir
+    ) {
+        MinecraftServer server = (MinecraftServer) (Object) this;
+        SavedDataStorage storage = server.getDataStorage();
+        WorldGenSettings saved = storage.get(WorldGenSettings.TYPE);
+        Registry<LevelStem> levelStems = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
+        if (saved.dimensions().dimensions().keySet().equals(levelStems.registryKeySet())) {
+            return;
+        }
+        // not WorldGenSettings.of(): its listElements() hits the null slot dimlib_forceRemove leaves in byId
+        Map<ResourceKey<LevelStem>, LevelStem> dimensions = levelStems.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        storage.set(WorldGenSettings.TYPE, new WorldGenSettings(saved.options(), new WorldDimensions(dimensions)));
     }
     
     @Override
