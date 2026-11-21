@@ -314,12 +314,13 @@ public abstract class PortalRenderer {
         
         IPModInfoChecking.checkShaderpack();
         
-        // TODO port: the portal renderers use raw OpenGL stencil/clip state,
-        //  which does not exist on the Vulkan backend (26.2+). Portals are not rendered there.
+        // the portal renderers use raw OpenGL stencil/clip state, which the Vulkan backend (26.2+)
+        // lacks, so portals are not drawn there; tell the player once to switch to OpenGL
         if (!GpuHelper.isOpenGlBackend()) {
             if (!nonGlBackendWarned) {
                 nonGlBackendWarned = true;
                 Helper.err("Immersive Portals portal rendering requires the OpenGL backend");
+                CHelper.printChat(Component.translatable("imm_ptl.vulkan_backend_warning"));
             }
             switchRenderer(IPCGlobal.rendererDummy);
             return;
