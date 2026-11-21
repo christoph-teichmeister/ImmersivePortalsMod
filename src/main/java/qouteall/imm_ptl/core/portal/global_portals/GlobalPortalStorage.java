@@ -12,6 +12,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
@@ -24,8 +26,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,6 +49,8 @@ import qouteall.q_misc_util.Helper;
 import qouteall.q_misc_util.MiscHelper;
 
 import java.lang.ref.WeakReference;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -98,14 +104,14 @@ public class GlobalPortalStorage extends SavedData {
     ) {
         // 26.x: SavedDataType is per-dimension here because the codec needs the world.
         // The storage caches by id, and each dimension has its own SavedDataStorage.
-        // TODO port: 1.21.1 stored this as data/global_portal.dat (unnamespaced); the 26.1 world
-        //  file fixer does not move it (and deletes DIM-1/data, DIM1/data), so old global portals are not migrated.
         return world.getDataStorage().computeIfAbsent(
             new SavedDataType<>(
                 McHelper.newResourceLocation("immersive_portals", "global_portal"),
                 () -> {
                     LOGGER.info("Global portal storage initialized {}", world.dimension().identifier());
-                    return new GlobalPortalStorage(world);
+                    GlobalPortalStorage gps = new GlobalPortalStorage(world);
+                    gps.loadLegacyFile(world);
+                    return gps;
                 },
                 CompoundTag.CODEC.xmap(
                     nbt -> {
@@ -118,6 +124,31 @@ public class GlobalPortalStorage extends SavedData {
                 null // Fabric API allows a null DataFixTypes (no datafixing)
             )
         );
+    }
+    
+    /**
+     * 1.21.1 saved this as {@code <dimension folder>/data/global_portal.dat}, with the nether in DIM-1
+     * and the end in DIM1. The 26.1 file fixer leaves that file where it is (it only deletes those
+     * folders when empty), so read it when no 26.x data exists yet. The next save writes the new format.
+     */
+    private void loadLegacyFile(ServerLevel world) {
+        Path root = world.getServer().getWorldPath(LevelResource.ROOT).normalize();
+        ResourceKey<Level> dim = world.dimension();
+        Path dimFolder = dim == Level.OVERWORLD ? root
+            : dim == Level.NETHER ? root.resolve("DIM-1")
+            : dim == Level.END ? root.resolve("DIM1")
+            : DimensionType.getStorageFolder(dim, root);
+        Path file = dimFolder.resolve("data").resolve("global_portal.dat");
+        if (!Files.exists(file)) {
+            return;
+        }
+        try {
+            fromNbt(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data"));
+            LOGGER.info("Migrated {} global portals of {} from 1.21.1 file {}", data.size(), dim.identifier(), file);
+        }
+        catch (Exception e) {
+            LOGGER.warn("Cannot read 1.21.1 global portal file {}", file, e);
+        }
     }
     
     @Environment(EnvType.CLIENT)
