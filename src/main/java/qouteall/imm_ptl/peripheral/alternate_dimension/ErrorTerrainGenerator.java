@@ -110,9 +110,14 @@ public class ErrorTerrainGenerator extends DelegatedChunkGenerator {
         ChunkAccess chunkAccess, Blender blender, RandomState randomState, StructureManager structureManager,
         BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes
     ) {
-        // TODO port: since 26.3 surface and carvers are private parts of NoiseBasedChunkGenerator.buildTerrain,
-        //  so the error terrain no longer gets the floating-island surface and carvers (1.21.1 delegated them)
-        return fillErrorTerrain(chunkAccess);
+        // like up to 26.2: own noise, then the floating-island surface and carvers of the delegate
+        return fillErrorTerrain(chunkAccess).thenApply(chunk -> {
+            NormalSkylandGenerator.buildSurfaceAndCarvers(
+                (NoiseBasedChunkGenerator) delegate, chunk, blender, randomState, structureManager,
+                biomeManager, carverBiomeRegion, possibleBiomes
+            );
+            return chunk;
+        });
     }
     //?} else {
     /*@Override

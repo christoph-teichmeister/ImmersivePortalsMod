@@ -25,10 +25,17 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 //? if >=26.3 {
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.NoiseChunk;
+import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
+import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 import org.jetbrains.annotations.Nullable;
+import qouteall.imm_ptl.peripheral.mixin.common.alternate_dimension.IENoiseBasedChunkGenerator_AlternateDim;
+import java.util.ArrayList;
 import java.util.Set;
 //?} else {
 /*import net.minecraft.world.level.levelgen.DensityFunction;
@@ -271,13 +278,69 @@ public class NormalSkylandGenerator extends NoiseBasedChunkGenerator {
         StructureManager structureManager, BiomeManager biomeManager,
         @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes
     ) {
-        // TODO port: since 26.3 noise, surface and carvers run together in buildTerrain,
-        //  so surface and carvers now use the skyland settings and random state
-        //  instead of the overworld ones (1.21.1 only delegated fillFromNoise).
-        return delegate.buildTerrain(
-            chunk, blender, delegatedRandomState, structureManager, biomeManager,
-            carverBiomeRegion, possibleBiomes
-        );
+        // like up to 26.2 (fillFromNoise was the only delegated step): the noise comes from the skyland delegate,
+        // surface and carvers use the overworld settings and random state of this generator
+        return CompletableFuture.supplyAsync(() -> {
+            fillNoise(delegate, chunk, blender, delegatedRandomState, structureManager);
+            buildSurfaceAndCarvers(
+                this, chunk, blender, randomState, structureManager, biomeManager, carverBiomeRegion, possibleBiomes
+            );
+            return chunk;
+        }, Util.backgroundExecutor().forName("buildTerrain"));
+    }
+    
+    /**
+     * The noise part of {@link NoiseBasedChunkGenerator#buildTerrain}.
+     */
+    private static void fillNoise(
+        NoiseBasedChunkGenerator generator, ChunkAccess chunk, Blender blender,
+        RandomState randomState, StructureManager structureManager
+    ) {
+        NoiseSettings noiseSettings = generator.generatorSettings().value().noiseSettings()
+            .clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
+        if (noiseSettings.height() <= 0) {
+            return;
+        }
+        IENoiseBasedChunkGenerator_AlternateDim ie = (IENoiseBasedChunkGenerator_AlternateDim) generator;
+        try (NoiseChunk noiseChunk = ie.ip_createNoiseChunk(chunk, structureManager, blender, randomState, noiseSettings)) {
+            ArrayList<LevelChunkSection> sections = new ArrayList<>();
+            int top = chunk.getSectionIndex(noiseChunk.volume().maxBlockY());
+            for (int i = chunk.getSectionIndex(noiseChunk.volume().minBlockY()); i <= top; i++) {
+                LevelChunkSection section = chunk.getSection(i);
+                section.acquire();
+                sections.add(section);
+            }
+            try {
+                ie.ip_doFill(noiseChunk, chunk);
+            } finally {
+                sections.forEach(LevelChunkSection::release);
+            }
+        }
+    }
+    
+    /**
+     * The surface and carver part of {@link NoiseBasedChunkGenerator#buildTerrain},
+     * with the settings of the given generator.
+     */
+    static void buildSurfaceAndCarvers(
+        NoiseBasedChunkGenerator generator, ChunkAccess chunk, Blender blender, RandomState randomState,
+        StructureManager structureManager, BiomeManager biomeManager,
+        @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes
+    ) {
+        NoiseGeneratorSettings settings = generator.generatorSettings().value();
+        NoiseSettings noiseSettings = settings.noiseSettings()
+            .clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
+        if (noiseSettings.height() <= 0) {
+            return;
+        }
+        MaterialRule materialRule = settings.materialRule().value();
+        IENoiseBasedChunkGenerator_AlternateDim ie = (IENoiseBasedChunkGenerator_AlternateDim) generator;
+        try (NoiseChunk noiseChunk = ie.ip_createNoiseChunk(chunk, structureManager, blender, randomState, noiseSettings)) {
+            ie.ip_buildSurface(chunk, noiseChunk, randomState, biomeManager, possibleBiomes, materialRule);
+            ie.ip_generateCarvers(
+                chunk, blender, noiseChunk, randomState, biomeManager, carverBiomeRegion, materialRule
+            );
+        }
     }
     //?} else {
     /*@Override
