@@ -28,6 +28,8 @@ public class IPortalInitialScreen extends Screen {
     
     private int currentPageIndex = 0;
     
+    private HeaderAndFooterLayout layout;
+    
     public IPortalInitialScreen(Runnable onClose) {
         super(Component.empty());
         this.onClose = onClose;
@@ -58,7 +60,7 @@ public class IPortalInitialScreen extends Screen {
         titleWidget = new StringWidget(
             Component.translatable("iportal.initial_screen.title"),
             font
-        ); // TODO port: StringWidget.alignCenter() is gone in 26.x (open UI question, text is left-aligned now)
+        );
         
         contentWidget = new MultiLineTextWidget(
             Component.empty(),
@@ -92,15 +94,20 @@ public class IPortalInitialScreen extends Screen {
         
         prevButton.visible = newPageIndex > 0;
         
-        pageNumberWidget.setMessage(
-            Component.literal("%d / %d".formatted(newPageIndex + 1, PAGE_NUM))
-        );
+        Component pageNumber = Component.literal("%d / %d".formatted(newPageIndex + 1, PAGE_NUM));
+        pageNumberWidget.setMessage(pageNumber);
+        // 26.x StringWidget has no text alignment: size it to the text, the layout centers it
+        pageNumberWidget.setWidth(font.width(pageNumber));
         
         contentWidget.setMessage(
             Component.translatable(
                 "iportal.initial_screen.content." + newPageIndex
             )
         );
+        
+        if (layout != null) {
+            layout.arrangeElements();
+        }
     }
     
     @Override
@@ -111,9 +118,11 @@ public class IPortalInitialScreen extends Screen {
     @Override
     public void init() {
         contentWidget.setMaxWidth(this.width - 40);
-        pageNumberWidget.setWidth(50);
         pageNumberWidget.setHeight(iKnowButton.getHeight());
-        // TODO port: pageNumberWidget.alignCenter() is gone in 26.x (open UI question, text is left-aligned now)
+        // footer row: 6 paddings of 5, the page number (~50) and two buttons, kept 8 px inside each edge
+        int buttonWidth = Math.min(Button.DEFAULT_WIDTH, (this.width - 2 * 8 - 6 * 5 - 50) / 2);
+        prevButton.setWidth(buttonWidth);
+        iKnowButton.setWidth(buttonWidth);
         titleWidget.setHeight(iconWidget.getHeight());
         
         addRenderableWidget(prevButton);
@@ -123,13 +132,15 @@ public class IPortalInitialScreen extends Screen {
         addRenderableWidget(titleWidget);
         addRenderableWidget(contentWidget);
         
-        HeaderAndFooterLayout layout = new HeaderAndFooterLayout(
+        layout = new HeaderAndFooterLayout(
             this, 60, 33
         );
         
         LinearLayout headerLayout = layout.addToHeader(LinearLayout.horizontal());
         headerLayout.addChild(iconWidget, headerLayout.defaultCellSetting().padding(5));
-        headerLayout.addChild(titleWidget, headerLayout.defaultCellSetting().padding(5));
+        // own cell settings (defaultCellSetting() is shared and reset below); right padding mirrors
+        // the icon cell (5 + 30 + 5) so the title text sits at the screen center
+        headerLayout.addChild(titleWidget, headerLayout.newCellSettings().padding(5, 5, 5 + iconWidget.getWidth() + 5 + 5, 5));
         
         LinearLayout contentLayout = layout.addToContents(LinearLayout.vertical());
         contentLayout.addChild(contentWidget, headerLayout.defaultCellSetting().padding(5));
@@ -139,8 +150,6 @@ public class IPortalInitialScreen extends Screen {
         footerLayout.addChild(pageNumberWidget, footerLayout.defaultCellSetting().padding(5));
         footerLayout.addChild(iKnowButton, footerLayout.defaultCellSetting().padding(5));
         
-        layout.arrangeElements();
-        
-        updateUiStatus(currentPageIndex);
+        updateUiStatus(currentPageIndex); // also arranges the layout
     }
 }
