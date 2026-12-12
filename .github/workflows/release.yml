@@ -37,16 +37,19 @@ jobs:
       - name: Build jars
         run: ./gradlew buildAndCollect --console=plain
 
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VER: ${{ steps.v.outputs.ver }}
+      - name: Release notes
         run: |
           cat > notes.md <<'N'
           Fork of Immersive Portals by qouteall (Apache-2.0) for Minecraft 26.1 to 26.3 on Fabric.
           The 26.1.2 jar also runs on 26.1 and 26.1.1. Sodium and Iris are supported; with Iris, entities halfway through a portal are cut at the portal plane.
           N
-          gh release create "v$VER" build/libs/"$VER"/*.jar --target "$GITHUB_SHA" --notes-file notes.md
+
+      - name: Create GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.ver }}
+        run: gh release create "v$VER" build/libs/"$VER"/*.jar --target "$GITHUB_SHA" --notes-file notes.md
 
       - name: Upload to CurseForge
         env:
