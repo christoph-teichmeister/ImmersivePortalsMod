@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import qouteall.imm_ptl.core.collision.CollisionHelper;
 import qouteall.imm_ptl.core.commands.ClientDebugCommand;
 import qouteall.imm_ptl.core.compat.IPFlywheelCompat;
-import qouteall.imm_ptl.core.compat.sodium_compatibility.SodiumInterface;
 import qouteall.imm_ptl.core.miscellaneous.DubiousThings;
 import qouteall.imm_ptl.core.miscellaneous.GcMonitor;
 import qouteall.imm_ptl.core.network.ImmPtlNetworkConfig;
@@ -33,23 +32,6 @@ import qouteall.q_misc_util.dimension.DimensionIntId;
 import qouteall.q_misc_util.my_util.MyTaskList;
 
 public class IPModMainClient {
-    
-    private static void showNvidiaVideoCardWarning() {
-        IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-            () -> Minecraft.getInstance().level == null,
-            MyTaskList.oneShotTask(() -> {
-                if (IPMcHelper.isNvidiaVideocard()) {
-                    if (!SodiumInterface.invoker.isSodiumPresent()) {
-                        CHelper.printChat(
-                            Component.translatable("imm_ptl.nvidia_warning")
-                                .withStyle(ChatFormatting.RED)
-                                .append(McHelper.getLinkText("https://github.com/CaffeineMC/sodium-fabric/issues/1486"))
-                        );
-                    }
-                }
-            })
-        ));
-    }
     
     private static void showQuiltWarning() {
         IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
@@ -103,7 +85,6 @@ public class IPModMainClient {
         
 //        showIntelVideoCardWarning();
         
-        showNvidiaVideoCardWarning();
         
         showQuiltWarning();
         
